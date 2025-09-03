@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transmissão ao Vivo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        video {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Assista à Nossa Transmissão ao Vivo!</h1>
+        <p>A transmissão começará automaticamente. Aproveite o conteúdo!</p>
+        
+        <video id="liveStream" controls autoplay muted playsinline></video>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const video = document.getElementById('liveStream');
+            // Substitua esta URL pela sua URL do Wowza CDN (formato .m3u8)
+            const videoSrc = 'https://cdn3.wowza.com/1/WG5uUUM2eFptV1Ir/R2VyS0h5/hls/live/playlist.m3u8';
+
+            if (Hls.isSupported()) {
+                const hls = new Hls();
+                hls.loadSource(videoSrc);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, function() {
+                    video.play().catch(error => {
+                        console.log('Autoplay foi bloqueado. Por favor, clique no play para iniciar a transmissão.');
+                    });
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                // Suporte nativo para HLS (para Safari e outros navegadores)
+                video.src = videoSrc;
+                video.addEventListener('loadedmetadata', function() {
+                    video.play().catch(error => {
+                        console.log('Autoplay foi bloqueado. Por favor, clique no play para iniciar a transmissão.');
+                    });
+                });
+            } else {
+                console.log('Seu navegador não suporta reprodução de HLS.');
+            }
+        });
+    </script>
+
+</body>
+</html>
